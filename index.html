@@ -599,8 +599,8 @@
   console.log("Sending request...", { name, email, msgLength: msg.length });
 
   const reqData = {
-    user: "sts",
-    name: name,
+    user: "undefined",
+    name: "sts: "+name,
     mobile: email, 
     message: msg,
     type: 8
