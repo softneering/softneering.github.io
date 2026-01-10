@@ -455,7 +455,7 @@
               <textarea class="form-control" placeholder="Message" rows="5" id="c_msg" required minlength="10"></textarea>
             </div>
 
-            <input type="submit" value="Submit" class="btn btn-primary btn-block btn-lg"  onclick="submitContact()">
+            <input type="submit" value="Submit" class="btn btn-primary btn-block btn-lg"  onclick="submitContact(event)">
           </form>
         </div>
 
@@ -581,41 +581,67 @@
       }
     });
 
-    function submitContact() {
-      var name =  document.getElementById("c_name").value;
-      var email = document.getElementById("c_email").value;
-      var msg =   document.getElementById("c_msg").value;
+    async function submitContact(event) {
+  // IMPORTANT: Prevent the page from refreshing
+  if (event) event.preventDefault();
+
+  // Get values
+  const name = document.getElementById("c_name").value.trim();
+  const email = document.getElementById("c_email").value.trim();
+  const msg = document.getElementById("c_msg").value.trim();
+
+  // 1. Validation with Feedback
+  if (name === "" || email === "" || msg === "" || msg.length <= 9) {
+    alert("Please fill all fields. Message must be at least 10 characters.");
+    return;
+  }
+
+  console.log("Sending request...", { name, email, msgLength: msg.length });
+
+  const reqData = {
+    user: "sts",
+    name: name,
+    mobile: email, 
+    message: msg,
+    type: 8
+  };
+
+  // Using Fetch (Modern, cleaner than XMLHttpRequest)
+  try {
+    const response = await fetch("https://server-2z7t.onrender.com/api/contactus", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(reqData)
+    });
+
+    // Check if status is 200-299 (Your 201 will be caught here)
+    if (response.ok) {
+      console.log('Success received from server');
       
-      if(!(name!=="" && email!=="" && msg!=="" && msg.length > 9) ){
-        return;
+      // Reset Form
+      document.getElementById("c_name").value = "";
+      document.getElementById("c_email").value = "";
+      document.getElementById("c_msg").value = "";
+      
+      // Show Modal (Assuming jQuery/Bootstrap is loaded)
+      if (window.$) {
+        $('#myModal').modal('show');
+      } else {
+        alert("Success! Your message has been sent.");
       }
-      console.log(name,email,msg.length);
-
-      var req = {
-        user:"sts",
-        name:name,
-        mobile:email,
-        message:msg,
-        type: 8
-      }
-
-      var xhttp = new XMLHttpRequest();
-      xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 201) {
-          //document.getElementById("demo").innerHTML = this.responseText;
-          $('form :input').val('');
-          $('#myModal').modal('show');
-          console.log('success')
-        }
-      };
-      xhttp.open("POST", "https://server-2z7t.onrender.com/api/contactus", true);
-      //xhttp.open("POST", "https://draw-server-sk.herokuapp.com/api/v1/public/contactus", true);
-      //httpRequest.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-      //httpRequest.send('data=' + encodeURIComponent(name));
-
-      xhttp.setRequestHeader("Content-type", "application/json");
-      xhttp.send(JSON.stringify(req));
+    } else {
+      console.error("Server Error:", response.status);
+      alert("Server returned an error. Status: " + response.status);
     }
+  } catch (error) {
+    console.error("Network Error:", error);
+    alert("Could not connect to the server. Check your internet or CORS settings.");
+  }
+}
+
+
   </script>
   <script>
     function submitSubscribe() {
