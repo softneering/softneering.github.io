@@ -89,17 +89,17 @@
     <div class="container">
       <form>
         <div class="row">
-          <div class="col-md-4">
+          <!-- <div class="col-md-4">
             <input type="text" class="form-control form-control-lg mb-resp" placeholder="Enter Name" id="s_name" required>
-          </div>
-          <div class="col-md-4">
+          </div> -->
+          <!-- <div class="col-md-4">
             <input type="email" class="form-control form-control-lg mb-resp" placeholder="Enter Email" id="s_email" required>
-          </div>
-          <div class="col-md-4">
+          </div> -->
+          <!-- <div class="col-md-4">
             <button class="btn btn-primary btn-lg btn-block" onclick="submitSubscribe()">
               <i class="fas fa-envelope-open-o"></i> Subscribe
             </button>
-          </div>
+          </div> -->
         </div>
       </form>
     </div>
@@ -592,9 +592,10 @@
       console.log(name,email,msg.length);
 
       var req = {
+        user:"sts",
         name:name,
-        email:email,
-        msg:msg,
+        mobile:email,
+        message:msg,
         type: 8
       }
 
@@ -607,7 +608,8 @@
           console.log('success')
         }
       };
-      xhttp.open("POST", "https://draw-server-sk.herokuapp.com/api/v1/public/contactus", true);
+      xhttp.open("POST", "https://server-2z7t.onrender.com/api/contactus", true);
+      //xhttp.open("POST", "https://draw-server-sk.herokuapp.com/api/v1/public/contactus", true);
       //httpRequest.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
       //httpRequest.send('data=' + encodeURIComponent(name));
 
