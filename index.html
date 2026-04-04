@@ -588,6 +588,12 @@
       }
     });
 
+    function isGibberish(text) {
+    // If a word is longer than 15 chars without a space, or has 6+ consonants in a row
+      const gibberishRegex = /[^aeiouy\s]{6,}/i; 
+      return gibberishRegex.test(text);
+    }
+
     async function submitContact(event) {
   // IMPORTANT: Prevent the page from refreshing
   if (event) event.preventDefault();
@@ -602,10 +608,23 @@
 
   // --- ANTI-SPAM LOGIC ---
 
-  // 1. Check Honeypot: If it's filled, it's a bot.
+  // 1. Check H P: If it's filled, it's a bot.
   if (hp) {
-    console.warn("Spam detected via honeypot.");
+    console.warn("Spam detected via hp.");
     return; // Silently return proxy succeeded
+  }
+
+  // 2. Real names usually follow "First Last" or "Name" patterns
+  if (isGibberish(name) || (name.length > 10 && !name.includes(" "))) {
+    console.warn("Bot-like name detected.");
+    return; // Exit silently
+  }
+
+  // 3. Check Message for randomness
+  // Your example "rWSEnXvkJNaGxKJt" has zero spaces and high randomness
+  if (isGibberish(msg) && !msg.includes(" ")) {
+      console.warn("Bot-like message detected.");
+      return; // Exit silently
   }
 
   // 2. Regex for "Dot Trick" Spam: Blocks emails with 3 or more consecutive single letters separated by dots
