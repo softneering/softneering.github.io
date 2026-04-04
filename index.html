@@ -454,7 +454,11 @@
               </div>
               <textarea class="form-control" placeholder="Message" rows="5" id="c_msg" required minlength="10"></textarea>
             </div>
-
+            
+            <div style="display:none;">
+              <label>Keep this field empty</label>
+              <input type="text" id="c_hp" autocomplete="off">
+            </div>
             <input type="submit" value="Submit" class="btn btn-primary btn-block btn-lg"  onclick="submitContact(event)">
           </form>
         </div>
@@ -533,6 +537,9 @@
           <div class="small">
             <i class="fas fa-envelope"></i>&nbsp;Email:&nbsp;info@softneering.com
           </div>
+          <div class="small">
+            <i class="fas fa-envelope"></i>&nbsp;Version.1.0.0.100001
+          </div>
         </div>
         <div class="col-md-6 ml-auto text-right">
           <p class="small">
@@ -589,6 +596,25 @@
   const name = document.getElementById("c_name").value.trim();
   const email = document.getElementById("c_email").value.trim();
   const msg = document.getElementById("c_msg").value.trim();
+
+  // NEW: Get Honeypot value
+  const hp = document.getElementById("c_hp").value;
+
+  // --- ANTI-SPAM LOGIC ---
+
+  // 1. Check Honeypot: If it's filled, it's a bot.
+  if (hp) {
+    console.warn("Spam detected via honeypot.");
+    return; // Silently return proxy succeeded
+  }
+
+  // 2. Regex for "Dot Trick" Spam: Blocks emails with 3 or more consecutive single letters separated by dots
+  // e.g., m.i.j.e...
+  const dotPattern = /([a-z]\.){3,}/i;
+  if (dotPattern.test(email)) {
+    alert("Please provide a valid email address.");
+    return;
+  }
 
   // 1. Validation with Feedback
   if (name === "" || email === "" || msg === "" || msg.length <= 9) {
